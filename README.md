@@ -50,7 +50,7 @@ according to the minimum `[compat]` declaration of the loader.
 
 By default, the API set used by pre-1.14 versions of Julia will be the lowest
 API version declared. However, this can be overriden by using the
-```
+```julia
 @api default = v"4.0-whatever"
 ```
 
@@ -61,7 +61,7 @@ specification.
 The `export foo as bar` syntax used below is new in Julia 1.14. For compatibility
 with previous versions, you may write:
 
-```
+```julia
 @api v"1.0" export $(Expr(:as, :foo, :bar))
 ```
 
@@ -73,7 +73,7 @@ To add a new name, simply add another export for it with the first API version
 in which the new name should appear, e.g. if you're working on version 1.2, in
 which you add `bar`, write:
 
-```
+```julia
 @api v"1.1" export foo
 @api v"1.2" export bar
 ```
@@ -93,7 +93,7 @@ which you add `bar`, write:
 Do delete a name, explicitly mark it as deleted - otherwise it will be inherited
 from earlier versions:
 
-```
+```julia
 @api v"1.1" export foo
 # Foo was removed in 1.2
 @api v"1.2" export _ as foo
@@ -103,7 +103,7 @@ from earlier versions:
 
 Consider the following package:
 
-```
+```julia
 hello() = println("Hello World")
 @api v"1.0" export hello
 ```
@@ -112,7 +112,7 @@ Suppose you want to rename `hello` to `helloworld` for new versions of the API.
 To do so, you should perform the rename in your package and then provide the
 old name for older API sets.
 
-```
+```julia
 helloworld() = println("Hello World")
 @api v"1.0" export helloworld as hello
 # v1.1 adds `helloworld` export, removes `hello`
@@ -124,7 +124,7 @@ helloworld() = println("Hello World")
 To make things easier on your users, you may want to consider an intermediate
 release that provides a deprecation warning:
 
-```
+```julia
 helloworld() = println("Hello World")
 @api v"1.0" export helloworld as hello
 @api v"1.1" export helloworld
@@ -138,7 +138,7 @@ It is permissable to change the behavior of an API in a minor API version.
 However, unless the change is a strict bug fix, you should provide an
 implementation of the old behavior for the old API set. e.g. consider
 
-```
+```julia
 module PhysicalConstants
     """
     The charge of an electron (in Coulombs).
@@ -151,7 +151,7 @@ end
 
 You may change this to
 
-```
+```julia
 module PhysicalConstants
     const q1998 = 1.602176462e-19
     const q2010 = 1.602176565e-19
@@ -167,7 +167,7 @@ end
 ### Adding a new mandatory parameter to a function
 
 Consider the function `inspect_io` that provides information about an IO object:
-```
+```julia
 inspect_io(io::IO) = println("IO object of type", typeof(io))
 @api v"1.0" export inspect_io
 ```
@@ -177,7 +177,7 @@ avoid confusion about which object is being printed to, you want want to make
 the argument mandatory. This is permissible in minor API revions, but a
 compatibility definition should be provided:
 
-```
+```julia
 inspect_io(out::IO, io::IO) = println(out, "IO object of type", typeof(io))
 old_inspect_io(io::IO) = inspect_io(stdout, io)
 @api v"1.0" export old_inspect_io as inspect_io
@@ -188,12 +188,12 @@ old_inspect_io(io::IO) = inspect_io(stdout, io)
 
 Basically the same as the previous example
 
-```
+```julia
 mysort(a, reverse::Bool=true) = Base.sort(a, rev=reverse)
 @api v"1.0" export mysort
 ```
 becomes
-```
+```julia
 mysort(a; reverse::Bool=true) = Base.sort(a, rev=reverse)
 oldmysort(a, reverse::Bool=true) = mysort(a; reverse)
 @api v"1.0" export oldmysort as mysort
