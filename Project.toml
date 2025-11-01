@@ -1,0 +1,13 @@
+name = "APISets"
+uuid = "e91268d3-3aa0-47ca-90df-1ef60e73985a"
+authors = ["Keno Fischer <keno@juliahub.com> and contributors"]
+version = "1.0.0-DEV"
+
+[compat]
+julia = "1.10"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]
